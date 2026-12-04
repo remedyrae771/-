@@ -12,13 +12,13 @@
 @font-face{font-family:Cor;font-style:italic;font-weight:500;src:url(fonts/cormorant-garamond-cyrillic-500-italic.woff2)format('woff2');unicode-range:U+0400-04FF}
 @font-face{font-family:Cor;font-style:italic;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-italic.woff2)format('woff2');unicode-range:U+0000-00FF,U+2014}
 html,body{margin:0;background:#000;overflow:hidden}
-canvas{display:block;height:100vh;margin:auto}
+canvas{display:block;width:100vw;height:56.25vw}
 </style></head><body>
-<canvas id="c" width="1080" height="1920"></canvas>
+<canvas id="c" width="1920" height="1080"></canvas>
 <script src="timing.js"></script>
 <script>
 // ===== Номадизм — арт-перформанс. Детерминированный таймлайн: renderFrame(t) =====
-const W=1080,H=1920,DUR=45,BEAT=60/84,BAR=BEAT*4;
+const W=1920,H=1080,DUR=45,BEAT=60/84,BAR=BEAT*4;
 const cv=document.getElementById('c'),out=cv.getContext('2d');
 const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
 const txtC=mk(),txtX=txtC.getContext('2d'),farC=mk(),farX=farC.getContext('2d'),mainC=mk(),mainX=mainC.getContext('2d'),nearC=mk(),nearX=nearC.getContext('2d'),accC=mk(),accX=accC.getContext('2d');
@@ -91,10 +91,10 @@ function perfPos(t){const x=perfX(t);const z=threadZ(x);return[x,Hgt(x,z),z]}
 // ---------- камера ----------
 function camS1(t){return{p:[-16.5+0.55*t,1.05+0.13*t,-13+0.45*t],q:[-12.6+0.32*t,2.9+0.04*t,12],fov:46,roll:-0.02+0.006*t}}
 function camS2(t){const u=clamp((t-5.71)/8.6),pp=perfPos(t);const e=s5(0,1,u);
-  return{p:[pp[0]-4.2+5.2*e+0.5*Math.sin(t*0.9),1.35+0.25*Math.sin(t*0.7)+pp[1]*0.3,pp[2]-7.0+1.8*e],
+  return{p:[pp[0]-4.2+5.2*e+0.5*Math.sin(t*0.9),1.35+0.25*Math.sin(t*0.7)+pp[1]*0.3,pp[2]-9.0+2.2*e],
          q:[pp[0]+1.4-1.6*e,1.15+pp[1]*0.7,pp[2]+0.6],fov:44-6*e,roll:0.025*Math.sin(t*0.8)}}
 function camS3(t){const u=clamp((t-13.9)/9.6),e=s5(0,1,u);
-  const a=(-80-120*e)*Math.PI/180,r=lerp(10.5,7.4,e),y=lerp(1.6,4.6,Math.sin(e*Math.PI*0.5));
+  const a=(-80-120*e)*Math.PI/180,r=lerp(13,10,e),y=lerp(1.6,4.6,Math.sin(e*Math.PI*0.5));
   return{p:[CX+r*Math.cos(a),y,CZ+r*Math.sin(a)],q:[CX,1.5+0.6*e,CZ],fov:42+4*e,roll:-0.03*Math.sin(e*Math.PI)}}
 function camS4(t){ // ночь: отъезд и взгляд в небо
   const u=s5(23.6,27.6,t),w=s5(28.6,31.3,t);
@@ -122,7 +122,7 @@ let CAM;
 function setCam(c){
   const f=norm(sub(c.q,c.p));let r=norm(cross([0,1,0],f));let u=cross(f,r);
   const cr=Math.cos(c.roll),sr=Math.sin(c.roll);const r2=add(mul(r,cr),mul(u,sr)),u2=add(mul(u,cr),mul(r,-sr));
-  CAM={p:c.p,f,r:r2,u:u2,fl:(W/2)/Math.tan(c.fov*1.25*Math.PI/360),fov:c.fov};
+  CAM={p:c.p,f,r:r2,u:u2,fl:(H/2)/Math.tan(c.fov*Math.PI/360),fov:c.fov};
 }
 function P(p){const d=sub(p,CAM.p);const z=dot(d,CAM.f);if(z<0.12)return null;
   return[W/2+CAM.fl*dot(d,CAM.r)/z,H/2-CAM.fl*dot(d,CAM.u)/z,z,CAM.fl/z]}
@@ -422,24 +422,24 @@ function overlay(ctx,vt,st){
   ctx.setTransform(1,0,0,1,0,0);
   // хук: название канала-вопроса
   if(vt<5.15){const a=ss(0,0.12,vt)*(1-ss(4.95,5.1,vt));const pop=1+0.25*Math.exp(-vt*9);
-    label(ctx,'А ЧТО ЕСЛИ','900 96px Unb',W/2,360,'#ffffff','#000',14,'center',pop,a);
-    const b=ss(3.55,3.75,vt);if(b>0)label(ctx,'ДОМ — ЭТО ДОРОГА?','900 66px Unb',W/2,470,'#ffd34d','#000',12,'center',1+0.2*Math.exp(-(vt-3.6)*10),a*b)}
+    label(ctx,'А ЧТО ЕСЛИ','900 100px Unb',W/2,200,'#ffffff','#000',14,'center',pop,a);
+    const b=ss(3.55,3.75,vt);if(b>0)label(ctx,'ДОМ — ЭТО ДОРОГА?','900 66px Unb',W/2,300,'#ffd34d','#000',12,'center',1+0.2*Math.exp(-(vt-3.6)*10),a*b)}
   // HUD маршрута
   const ha=ss(5.3,5.8,vt)*(1-ss(34.6,35.2,vt));
   if(ha>0){let i=0;while(i<CLOCK.length-2&&st>CLOCK[i+1][0])i++;const k=clamp((st-CLOCK[i][0])/(CLOCK[i+1][0]-CLOCK[i][0]));
     let hr=lerp(CLOCK[i][1],CLOCK[i+1][1],k);const day=hr>=24?48:47;hr%=24;const hh=Math.floor(hr),mm=Math.floor((hr-hh)*60);
     const m=Math.max(0,Math.round((perfX(st)+2)*1.0))+312;
-    ctx.save();ctx.globalAlpha=ha;ctx.fillStyle='rgba(10,6,14,0.38)';ctx.beginPath();ctx.roundRect(60,128,W-120,74,37);ctx.fill();
-    ctx.fillStyle='#d62028';ctx.beginPath();ctx.arc(104,165,9,0,7);ctx.fill();ctx.globalAlpha=ha*(0.5+0.5*Math.sin(vt*5));ctx.beginPath();ctx.arc(104,165,16,0,7);ctx.strokeStyle='#d62028';ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=ha;
+    ctx.save();ctx.globalAlpha=ha;ctx.fillStyle='rgba(10,6,14,0.38)';ctx.beginPath();ctx.roundRect(60,56,720,74,37);ctx.fill();
+    ctx.fillStyle='#d62028';ctx.beginPath();ctx.arc(104,93,9,0,7);ctx.fill();ctx.globalAlpha=ha*(0.5+0.5*Math.sin(vt*5));ctx.beginPath();ctx.arc(104,93,16,0,7);ctx.strokeStyle='#d62028';ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=ha;
     ctx.font='400 30px Unb';ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.textAlign='left';
-    ctx.fillText(`ДЕНЬ ${day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`,132,167);
-    ctx.textAlign='right';ctx.fillText(`1 284 км ${String(m).padStart(3,'0')} м`,W-96,167);ctx.restore()}
+    ctx.fillText(`ДЕНЬ ${day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`,132,95);
+    ctx.textAlign='right';ctx.fillText(`1 284 км ${String(m).padStart(3,'0')} м`,744,95);ctx.restore()}
   // субтитры
-  if(!CH)CH=chunks();const hideSub=vt>35.1&&vt<37.6;
+  if(!CH)CH=chunks();const hideSub=vt>35.1&&vt<38.35;
   if(!hideSub)for(let ci=1;ci<CH.length;ci++){const c=CH[ci];const t0=c[0][1]-0.06,t1=ci<CH.length-1?Math.min(CH[ci+1][0][1]-0.06,c[c.length-1][2]+0.6):c[c.length-1][2]+0.8;
     if(vt<t0||vt>=t1)continue;const words=c.map(w=>w[0].toUpperCase());ctx.font='700 60px Unb';
-    const gap=22;const ws=words.map(w=>ctx.measureText(w).width);let tot=ws.reduce((a,b)=>a+b,0)+gap*(ws.length-1);const sc=Math.min(1,(W-100)/tot);
-    let x=W/2-tot*sc/2;const y=1590;
+    const gap=22;const ws=words.map(w=>ctx.measureText(w).width);let tot=ws.reduce((a,b)=>a+b,0)+gap*(ws.length-1);const sc=Math.min(1,(W-300)/tot);
+    let x=W/2-tot*sc/2;const y=H-110;
     for(let i=0;i<c.length;i++){const w=c[i];const on=vt>=w[1]-0.04;const act=vt>=w[1]-0.04&&vt<w[2]+0.05;const key=KEY.has(w[0].toLowerCase());
       const pop=act?1+0.1*Math.exp(-(vt-w[1])*12):1;const col=key?'#ffd34d':'#ffffff';
       label(ctx,words[i],'700 60px Unb',x+ws[i]*sc/2,y,on?col:'rgba(255,255,255,0.55)','#000',11,'center',sc*pop,1);x+=(ws[i]+gap)*sc}}
@@ -448,10 +448,6 @@ function overlay(ctx,vt,st){
     label(ctx,'НОМАДИЗМ','900 118px Unb',cx,cy,'#fff6ea','rgba(0,0,0,0.6)',0,'center',lerp(1.12,1,sl),a);
     const b=ss(35.6,36.1,vt);label(ctx,'арт-перформанс','italic 500 96px Cor',cx,cy+110,'#ffe2d2','',0,'center',1,b);
     const c=ss(36.9,37.4,vt);label(ctx,'ДОМ — ЭТО ДОРОГА','700 36px Unb',cx,cy+192,'#ffffff','rgba(120,10,20,0.9)',8,'center',1,c)}
-  // призыв в конце
-  if(vt>41.2){const a=ss(41.2,41.5,vt);const pop=1+0.15*Math.exp(-(vt-41.25)*9);
-    ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,1290);ctx.scale(pop,pop);ctx.fillStyle='#d62028';ctx.beginPath();ctx.roundRect(-330,-58,660,100,50);ctx.fill();
-    ctx.font='700 38px Unb';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ПИШИ В КОММЕНТАРИЯХ ↓',0,-6);ctx.restore()}
 }
 // ---------- финальный кадр с субкадровым motion blur ----------
 function camSpeed(t){const a=camSafe(t),b=camSafe(t+1/60);setCam(a);const fa=CAM.f;setCam(b);

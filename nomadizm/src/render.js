@@ -1,10 +1,10 @@
 const {chromium}=require('playwright');const fs=require('fs');
-const FPS=30,N=Math.round(45*FPS),P=3,dir=__dirname+'/frames';fs.mkdirSync(dir,{recursive:true});
+const FPS=60,N=Math.round(45*FPS),P=3,dir=__dirname+'/frames_h';fs.mkdirSync(dir,{recursive:true});
 (async()=>{const b=await chromium.launch();
-await Promise.all([...Array(P)].map(async(_,k)=>{const p=await b.newPage({viewport:{width:1080,height:1920}});
+await Promise.all([...Array(P)].map(async(_,k)=>{const p=await b.newPage({viewport:{width:1920,height:1080}});
  p.on('pageerror',e=>console.log('ERR',e.message));
  await p.goto('file://'+__dirname+'/scene.html');await p.evaluate(()=>window.ready);
  for(let i=k;i<N;i+=P){const f=`${dir}/f${String(i).padStart(5,'0')}.jpg`;if(fs.existsSync(f))continue;
-  const d=await p.evaluate(t=>{window.renderFrame(t,30);return document.getElementById('c').toDataURL('image/jpeg',0.95)},i/FPS);
+  const d=await p.evaluate(t=>{window.renderFrame(t,60);return document.getElementById('c').toDataURL('image/jpeg',0.95)},i/FPS);
   fs.writeFileSync(f,Buffer.from(d.split(',')[1],'base64'));if(i%150<P)console.log('frame',i,new Date().toISOString())}}));
 await b.close();console.log('DONE')})();

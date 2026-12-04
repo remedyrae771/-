@@ -1,10 +1,10 @@
 const {chromium}=require('playwright');const fs=require('fs');
-(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:1080}});
 await p.goto('file://'+__dirname+'/scene.html');await p.evaluate(()=>window.ready);
 const d=await p.evaluate(()=>{const st=21.2;renderScene(st);const c=document.getElementById('c'),g=c.getContext('2d');
- const gr=g.createLinearGradient(0,0,0,900);gr.addColorStop(0,'rgba(10,5,20,0.55)');gr.addColorStop(1,'rgba(10,5,20,0)');g.fillStyle=gr;g.fillRect(0,0,1080,900);
- label(g,'НОМАДИЗМ','900 110px Unb',540,400,'#ffffff','#000',16,'center',1,1);
- label(g,'дом — это дорога?','italic 500 104px Cor',540,530,'#ffd34d','#000',0,'center',1,1);
- g.save();g.fillStyle='#d62028';g.beginPath();g.roundRect(340,1480,400,90,45);g.fill();g.font='700 40px Unb';g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText('АРТ-ПЕРФОРМАНС',540,1526);g.restore();
+ const gr=g.createLinearGradient(0,0,0,600);gr.addColorStop(0,'rgba(10,5,20,0.55)');gr.addColorStop(1,'rgba(10,5,20,0)');g.fillStyle=gr;g.fillRect(0,0,1920,600);
+ label(g,'НОМАДИЗМ','900 130px Unb',960,330,'#ffffff','#000',16,'center',1,1);
+ label(g,'дом — это дорога?','italic 500 104px Cor',960,450,'#ffd34d','#000',0,'center',1,1);
+ g.save();g.fillStyle='#d62028';g.beginPath();g.roundRect(760,900,400,90,45);g.fill();g.font='700 40px Unb';g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText('АРТ-ПЕРФОРМАНС',960,946);g.restore();
  return c.toDataURL('image/jpeg',0.93)});
 fs.writeFileSync(__dirname+'/cover.jpg',Buffer.from(d.split(',')[1],'base64'));await b.close()})();

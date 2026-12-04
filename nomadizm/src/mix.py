@@ -32,9 +32,9 @@ def put(a,t,gain=0,fi=0.005,fo=0.02,maxlen=None):
     e=min(N,s+len(a));out[s:e]+=a[:e-s]*db(gain)
 S={n:load(f'au/{n}.wav') for n in 'wind steps rope clicks knock whoosh night boom fold shimmer'.split()}
 mus=load('au/music.wav')
-voice=load('vo/voice_f.wav')
+voice=load('vo/voice_cut.wav')
 # --- голос: обработка ffmpeg (EQ, компрессия, деэссер)
-subprocess.run(['ffmpeg','-loglevel','error','-y','-i','vo/voice_f.wav','-af','highpass=f=80,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3500:t=q:w=1:g=2,deesser=i=0.4,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,loudnorm=I=-16:TP=-2:LRA=7','-ar','48000','-ac','2','vo/voice_proc.wav'],check=True)
+subprocess.run(['ffmpeg','-loglevel','error','-y','-i','vo/voice_cut.wav','-af','highpass=f=80,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3500:t=q:w=1:g=2,deesser=i=0.4,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,loudnorm=I=-16:TP=-2:LRA=7','-ar','48000','-ac','2','vo/voice_proc.wav'],check=True)
 voice=load('vo/voice_proc.wav')
 V=np.zeros((N,2),np.float32);V[:min(N,len(voice))]=voice[:N]
 # --- музыка с огибающей и ducking под голос
@@ -64,7 +64,7 @@ put(S['fold'],vt_of(22.86,1),-8);put(S['whoosh'],vt_of(24.6,1),-14)
 put(S['shimmer'],vt_of(24.8,1),-13)
 put(S['whoosh'],30.05,-8);put(S['boom'],30.2,-7)
 put(S['boom'],35.25,-5);put(S['whoosh'],35.1,-12)
-put(S['shimmer'],41.2,-15)
+
 mix=out+M+V
 mix[-int(0.4*SR):]*=np.linspace(1,0,int(0.4*SR))[:,None]
 print('peak',np.abs(mix).max())
